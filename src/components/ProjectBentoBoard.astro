@@ -1,0 +1,334 @@
+---
+import type { Project } from '../data/projects';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  index: number;
+  isActive?: boolean;
+}
+
+const { project, locale, index, isActive = false } = Astro.props;
+const t = UI[locale];
+const prefix = locale === 'en' ? '/en' : '';
+const domainLabel = project.liveUrl
+  ? project.liveUrl.replace('https://', '')
+  : project.mockupType === 'inkslab'
+    ? 'InksLab.exe'
+    : project.mockupType === 'inkquiz'
+      ? 'INKQUIZ Studio'
+      : 'KG2 Studio';
+
+const brandShort: Record<Project['mockupType'], string> = {
+  inkslab: 'InksLab',
+  'tiara-food': 'Healthy Food',
+  kg2school: 'KG2School',
+  'tiara-web': 'RS Tiara',
+  'kg2-esports': 'KG2 Esports',
+  inksight: 'InkSight',
+  wedding: 'Project 2027',
+  inkquiz: 'INKQUIZ',
+};
+
+const m0 = project.metrics[0];
+const m1 = project.metrics[1];
+const m2 = project.metrics[2];
+const hasDarkMode = Boolean(project.coverImageDark || project.mobileImageDark);
+const isAlwaysDark = project.mockupType === 'kg2-esports' || project.mockupType === 'inkslab';
+const num = String(index + 1).padStart(2, '0');
+---
+
+<article
+  class={`vboard vtheme-${project.accent} ${hasDarkMode ? 'has-dark-hover' : ''} ${isActive ? 'is-active' : ''}`}
+  data-slug={project.slug}
+  data-category={project.category}
+  data-free={project.isFree ? 'true' : 'false'}
+>
+  <!-- COLUMN 1: MOBILE VIEW + VIP PRODUCT ACTION CARD -->
+  <div class="vb-col-side vb-col-left">
+    <div class="vb-tile vb-mobile-hero">
+      {hasDarkMode && (
+        <button
+          type="button"
+          class="vb-dark-hint"
+          data-dark-toggle
+          aria-label="Toggle Dark Mode"
+          title="Toggle Dark Mode"
+        >
+          <i class="vb-hint-light">☀</i>
+          <i class="vb-hint-dark">☾</i>
+        </button>
+      )}
+
+      <a class="vb-mobile-link" href={`${prefix}/work/${project.slug}/`} aria-label={`${project.title} Mobile`}>
+        {project.mockupType === 'inkslab' ? (
+          <div class="vb-il-device">
+            <div class="vb-il-bar">
+              <span>LAN Monitor</span>
+              <b>● 32/32</b>
+            </div>
+            <div class="vb-il-nodes">
+              <div class="vb-il-node ok"><strong>PC-01 · TKJ</strong><span>HD Live</span></div>
+              <div class="vb-il-node ok"><strong>PC-02 · TKJ</strong><span>HD Live</span></div>
+              <div class="vb-il-node cast"><strong>PC-03 · LAB</strong><span>Broadcast</span></div>
+              <div class="vb-il-node"><strong>PC-04 · LAB</strong><span>Locked</span></div>
+              <div class="vb-il-node ok"><strong>PC-05 · LAB</strong><span>HD Live</span></div>
+            </div>
+            <div class="vb-il-foot">
+              <span>HMAC-SHA256</span>
+              <b>0.8ms LAN</b>
+            </div>
+          </div>
+        ) : project.mockupType === 'kg2-esports' ? (
+          <div class="vb-esports-col">
+            <div class="vb-esp-card">
+              <span>● DRAFT PICK 1080p</span>
+              <img src="/images/projects/kg2-esports-draft.png" alt="Draft Pick" loading="lazy" />
+            </div>
+            <div class="vb-esp-card">
+              <span>● LIVE BRACKET</span>
+              <img src="/images/projects/kg2-esports-bracket.png" alt="Bracket" loading="lazy" />
+            </div>
+          </div>
+        ) : (
+          <div class="vb-iphone-full">
+            <div class={`vb-iphone-top ${isAlwaysDark ? 'dark' : ''}`}>
+              <span>9:41</span>
+              <i class="vb-island"></i>
+              <span>5G</span>
+            </div>
+            <div class={`vb-iphone-screen ${isAlwaysDark ? 'dark' : ''}`}>
+              <img
+                src={project.mobileImage ?? project.coverImage}
+                alt={`${project.title} Mobile`}
+                class="vb-img-base"
+                loading="lazy"
+              />
+              {project.mobileImageDark && (
+                <img
+                  src={project.mobileImageDark}
+                  alt={`${project.title} Dark`}
+                  class="vb-img-dark"
+                  loading="lazy"
+                />
+              )}
+            </div>
+          </div>
+        )}
+      </a>
+    </div>
+
+    <!-- Tile 1B: Enriched Product Access Card (Velto Black Card style) -->
+    <div class="vb-tile vb-intro-tile">
+      <div class="vb-intro-card">
+        <div class="vb-card-toprow">
+          <span class="vb-card-chip" aria-hidden="true"></span>
+          <span class="vb-intro-kicker">
+            {project.isFree ? '★ OPEN SOURCE' : '● PRODUCTION'}
+          </span>
+        </div>
+
+        <div class="vb-card-mid">
+          <div class="vb-card-serial">INKSCOD · #{num} · {project.year}</div>
+          <div class="vb-intro-client">{project.client}</div>
+        </div>
+
+        <div class="vb-intro-actions">
+          <a class="vb-btn-main" href={`${prefix}/work/${project.slug}/`}>
+            {t.viewCaseStudy} <span>→</span>
+          </a>
+          {project.isFree && project.githubUrl ? (
+            <a class="vb-btn-link" href={project.githubUrl} target="_blank" rel="noopener">
+              {t.freeDownload} ↗
+            </a>
+          ) : project.liveUrl ? (
+            <a class="vb-btn-link" href={project.liveUrl} target="_blank" rel="noopener">
+              {domainLabel} ↗
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUMN 2: LOGO + BIG METRIC TOP, DESKTOP MIDDLE, BOLD STATEMENT BOTTOM -->
+  <div class="vb-col-center">
+    <div class="vb-center-top">
+      <a class="vb-tile vb-logo-tile" href={`${prefix}/work/${project.slug}/`} aria-label={project.title}>
+        <div class="vb-app-icon-wrap">
+          <img src={project.logoImage} alt={`${project.title} Logo`} class="vb-real-logo" />
+          <span class="vb-notif-badge">{num}</span>
+        </div>
+      </a>
+
+      <!-- Enriched Big Metric Tile (Balanced Left + Bold Right) -->
+      <div class="vb-tile vb-metric-tile">
+        <svg class="vb-metric-watermark" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 5" />
+          <circle cx="60" cy="60" r="28" stroke="currentColor" stroke-width="1.5" />
+          <path d="M60 14v92M14 60h92" stroke="currentColor" stroke-width="1" />
+        </svg>
+
+        <div class="vb-metric-left">
+          <span class="vb-metric-sector">{project.sector[locale]}</span>
+          <div class="vb-metric-chips">
+            <span>{m1?.value}</span>
+            <span>{m2?.value}</span>
+          </div>
+        </div>
+
+        <div class="vb-metric-right">
+          <div class="vb-metric-big">{m0?.value}</div>
+          <div class="vb-metric-sub">{m0?.label[locale]}</div>
+        </div>
+      </div>
+    </div>
+
+    <a class="vb-tile vb-desktop-tile" href={`${prefix}/work/${project.slug}/`} aria-label={`${project.title} Desktop`}>
+      <div class={`vb-browser-bar ${isAlwaysDark ? 'dark' : ''}`}>
+        <div class="vb-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="vb-url">{domainLabel}</span>
+      </div>
+      <div class="vb-desktop-view">
+        {project.coverImage ? (
+          <>
+            <img
+              src={project.coverImage}
+              alt={`${project.title} Desktop`}
+              class="vb-img-base"
+              loading="lazy"
+            />
+            {project.coverImageDark && (
+              <img
+                src={project.coverImageDark}
+                alt={`${project.title} Desktop Dark`}
+                class="vb-img-dark"
+                loading="lazy"
+              />
+            )}
+          </>
+        ) : (
+          <div class="vb-il-desktop">
+            <div class="vb-il-dhead">
+              <strong>InksLab Master Console</strong>
+              <span>Rust + Win32</span>
+            </div>
+            <div class="vb-il-dgrid">
+              {['PC-01', 'PC-02', 'PC-03', 'PC-04', 'PC-05', 'PC-06'].map((lbl, i) => (
+                <div class={`vb-il-dcell ${i === 2 ? 'cast' : i === 3 ? 'lock' : 'ok'}`}>
+                  <span>{lbl}</span>
+                  <div><i style={`width:${58 + (i * 11) % 36}%`}></i></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </a>
+
+    <!-- Bold Display Statement Tile -->
+    <a class="vb-tile vb-statement-tile" href={`${prefix}/work/${project.slug}/`}>
+      <div class="vb-statement-copy">
+        <h3>{project.title}</h3>
+        <p>{project.tagline[locale]}</p>
+      </div>
+      <span class="vb-statement-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <!-- COLUMN 3: ENRICHED TECH SPEC DEVICE + FULL APP STORE PHONE SHEET -->
+  <div class="vb-col-side vb-col-right">
+    <div class="vb-tile vb-stack-hero">
+      <div class="vb-spec-device">
+        <div class="vb-spec-head">
+          <span class="vb-spec-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            TECH STACK
+          </span>
+          <b>{project.year}</b>
+        </div>
+
+        <div class="vb-spec-pills">
+          {project.techStack.slice(0, 5).map((tech) => (
+            <span>{tech}</span>
+          ))}
+        </div>
+
+        <div class="vb-spec-foot">
+          <div>
+            <small>PLATFORM</small>
+            <strong>{project.platform}</strong>
+          </div>
+          <div class="vb-spec-bars" aria-hidden="true">
+            <i style="height:55%"></i>
+            <i style="height:85%"></i>
+            <i style="height:100%"></i>
+            <i style="height:70%"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full App Store Style Phone Sheet (Zero Empty Space!) -->
+    <a class="vb-tile vb-profile-tile" href={`${prefix}/work/${project.slug}/`} aria-label={`${project.title} Features`}>
+      <div class="vb-store-phone">
+        <div class="vb-iphone-top">
+          <span>9:41</span>
+          <i class="vb-island"></i>
+          <span>5G</span>
+        </div>
+        <div class="vb-store-body">
+          <div class="vb-store-head">
+            <div class="vb-store-icon">
+              <img src={project.logoImage} alt="" />
+            </div>
+            <div class="vb-store-meta">
+              <strong>{brandShort[project.mockupType]}</strong>
+              <small>{project.sector[locale]}</small>
+              <span class="vb-store-get">{project.isFree ? 'FREE' : 'LIVE'}</span>
+            </div>
+          </div>
+
+          <div class="vb-store-stats">
+            <div>
+              <strong>{m0?.value}</strong>
+              <small>{locale === 'en' ? 'HIGHLIGHT' : 'UTAMA'}</small>
+            </div>
+            <div>
+              <strong>{m1?.value}</strong>
+              <small>{locale === 'en' ? 'SPEC' : 'SPEK'}</small>
+            </div>
+            <div>
+              <strong>{project.year}</strong>
+              <small>{locale === 'en' ? 'RELEASE' : 'RILIS'}</small>
+            </div>
+          </div>
+
+          <div class="vb-store-features">
+            {project.features.slice(0, 4).map((feat) => (
+              <div class="vb-store-fitem">
+                <i class="vb-check" aria-hidden="true">✓</i>
+                <b>{feat.title[locale]}</b>
+              </div>
+            ))}
+          </div>
+
+          <div class="vb-store-mini-cards">
+            <div class="vb-mini-card solid">
+              <small>{locale === 'en' ? 'STATUS' : 'STATUS'}</small>
+              <strong>{project.isFree ? 'Open Source' : 'Production'}</strong>
+            </div>
+            <div class="vb-mini-card soft">
+              <small>{locale === 'en' ? 'ACCESS' : 'AKSES'}</small>
+              <strong>{domainLabel}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+</article>

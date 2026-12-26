@@ -1,0 +1,118 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  variant?: 'bento' | 'full';
+}
+
+const { project, variant = 'bento' } = Astro.props;
+const domainLabel = project.liveUrl
+  ? project.liveUrl.replace('https://', '')
+  : project.mockupType === 'inkslab'
+    ? 'InksLab.exe · LAN'
+    : 'KG2 Studio · 1080p';
+const mobileSrc = project.mobileImage ?? project.coverImage;
+const isDarkApp = project.mockupType === 'inksight' || project.mockupType === 'kg2-esports';
+---
+
+{variant === 'full' ? (
+  <div class="full-mat">
+    <div class="window-frame">
+      <div class="window-bar">
+        <div class="window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="window-url">{domainLabel}</div>
+        <div class="window-year">{project.year}</div>
+      </div>
+      <div class="window-viewport">
+        {project.coverImage ? (
+          <img src={project.coverImage} alt={project.title} loading="lazy" class="real-screenshot" />
+        ) : (
+          <div class="inkslab-full">
+            <div class="il-full-head">
+              <div class="il-full-id">
+                <img src="/images/projects/inkslab-logo.png" alt="InksLab" />
+                <div>
+                  <strong>InksLab v2.0 PRO</strong>
+                  <small>Native Rust + Win32 · Lab TKJ-01 · 0.8ms LAN</small>
+                </div>
+              </div>
+              <span class="live-pill"><i></i> 32/32 ONLINE</span>
+            </div>
+            <div class="il-full-grid">
+              {['PC-01 · VS Code', 'PC-02 · Packet Tracer', 'PC-03 · Locked', 'PC-04 · LMS', 'PC-05 · SSH', 'PC-06 · Broadcast'].map((lbl, i) => (
+                <div class="il-full-tile">
+                  <span style="font-size:11px;color:#a1a1aa;">{lbl}</span>
+                  <div class="il-full-bar"><i style={`width:${60 + (i * 8) % 35}%`}></i></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+) : project.mockupType === 'inkslab' ? (
+  <div class="device-stage stage-inkslab">
+    <div class="stage-desktop dark-frame">
+      <div class="ref-mini-bar dark">
+        <i></i><i></i><i></i>
+        <span>InksLab v2.0 PRO · Lab TKJ-01</span>
+      </div>
+      <div class="ref-il-body">
+        <div class="ref-il-top">
+          <img src="/images/projects/inkslab-logo.png" alt="InksLab" />
+          <div>
+            <strong>32 / 32 PCs Online</strong>
+            <small>100% Local LAN · 0.8ms · HMAC-SHA256</small>
+          </div>
+        </div>
+        <div class="ref-il-grid">
+          <div class="ref-il-tile active"><b>PC-01</b><span>HD Live</span></div>
+          <div class="ref-il-tile active"><b>PC-02</b><span>HD Live</span></div>
+          <div class="ref-il-tile cast"><b>PC-03</b><span>Broadcast</span></div>
+          <div class="ref-il-tile"><b>PC-04</b><span>Locked</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+) : project.mockupType === 'kg2-esports' ? (
+  <div class="device-stage stage-dual">
+    <div class="stage-desktop dark-frame">
+      <div class="ref-mini-bar dark"><i></i><i></i><i></i><span>KG2 Esports Hub · 7 Games</span></div>
+      <img src={project.coverImage} alt={`${project.title} Desktop`} loading="lazy" />
+    </div>
+    <div class="stage-phone" aria-hidden="true">
+      <div class="ref-phone-statusbar">
+        <span>9:41</span>
+        <div class="ref-island sm"></div>
+        <span>OBS</span>
+      </div>
+      <div class="ref-phone-screen dark-screen">
+        <img src="/images/projects/kg2-esports-draft.png" alt="" loading="lazy" />
+      </div>
+    </div>
+  </div>
+) : (
+  <div class="device-stage stage-dual">
+    <div class={`stage-desktop ${isDarkApp ? 'dark-frame' : ''}`}>
+      <div class={`ref-mini-bar ${isDarkApp ? 'dark' : ''}`}>
+        <i></i><i></i><i></i>
+        <span>{domainLabel}</span>
+      </div>
+      <img src={project.coverImage} alt={`${project.title} Desktop`} loading="lazy" />
+    </div>
+    <div class="stage-phone" aria-hidden="true">
+      <div class={`ref-phone-statusbar ${isDarkApp ? '' : 'light'}`}>
+        <span>9:41</span>
+        <div class="ref-island sm"></div>
+        <span>5G</span>
+      </div>
+      <div class={`ref-phone-screen ${isDarkApp ? 'dark-screen' : ''}`}>
+        <img src={mobileSrc} alt={`${project.title} Mobile`} loading="lazy" />
+      </div>
+    </div>
+  </div>
+)}

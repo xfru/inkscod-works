@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectMockup from './ProjectMockup.astro';
+import { getNextProject, type Project } from '../data/projects';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  project: Project;
+}
+
+const { locale, project } = Astro.props;
+const t = UI[locale];
+const prefix = locale === 'en' ? '/en' : '';
+const homeUrl = locale === 'en' ? '/en/' : '/';
+const pathname = `${prefix}/work/${project.slug}/`;
+const nextProject = getNextProject(project.slug);
+
+const waText = encodeURIComponent(
+  locale === 'en'
+    ? `Hi Inkscod, I saw your "${project.title}" case study on works.inkscod.com and would like to discuss building a similar custom system.`
+    : `Halo Inkscod, saya melihat case study "${project.title}" di works.inkscod.com dan ingin diskusi pembuatan sistem serupa untuk instansi/bisnis kami.`
+);
+const waLink = `https://wa.me/62818159933?text=${waText}`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={project.title}
+  description={project.summary[locale]}
+  pathname={pathname}
+>
+  <section id="top" class="case-hero">
+    <div class="container">
+      <a class="back-link" href={`${homeUrl}#works`}>← {t.backToWorks}</a>
+
+      <div class="case-badges">
+        <span class="case-badge">{project.sector[locale]}</span>
+        <span class="case-badge">{project.year}</span>
+        {project.isFree && <span class="free-pill">★ {t.freeBadge}</span>}
+        {project.liveUrl && <span class="live-pill"><i></i> {t.liveBadge}</span>}
+      </div>
+
+      <h1>{project.title}</h1>
+      <p class="case-subtitle">{project.tagline[locale]}</p>
+
+      <div class="case-actions">
+        {project.isFree && project.githubUrl && (
+          <a class="button light" href={project.githubUrl} target="_blank" rel="noopener">
+            {t.freeDownload} (GitHub)
+            <span>↗</span>
+          </a>
+        )}
+        {project.liveUrl && (
+          <a class="button light" href={project.liveUrl} target="_blank" rel="noopener">
+            {t.visitLive} ({project.liveUrl.replace('https://', '')})
+            <span>↗</span>
+          </a>
+        )}
+        <a class="button outline" href={waLink} target="_blank" rel="noopener">
+          {t.caseCtaButton}
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div class="case-meta-grid">
+        <div>
+          <div class="meta-label">{t.metaClient}</div>
+          <div class="meta-value">{project.client}</div>
+        </div>
+        <div>
+          <div class="meta-label">{t.metaSector}</div>
+          <div class="meta-value">{project.sector[locale]}</div>
+        </div>
+        <div>
+          <div class="meta-label">{t.metaPlatform}</div>
+          <div class="meta-value">{project.platform}</div>
+        </div>
+        <div>
+          <div class="meta-label">{t.metaStack}</div>
+          <div class="meta-value">{project.techStack.join(' · ')}</div>
+        </div>
+      </div>
+
+      <div class="case-visual-wrap">
+        <ProjectMockup project={project} variant="full" />
+      </div>
+    </div>
+  </section>
+
+  <section class="case-content">
+    <div class="container">
+      <div class="case-two-col">
+        <div class="case-card-block">
+          <div class="eyebrow"><i></i> 01 / CHALLENGE</div>
+          <h2>{t.sectionChallenge}</h2>
+          <p>{project.challenge[locale]}</p>
+        </div>
+        <div class="case-card-block">
+          <div class="eyebrow"><i></i> 02 / SOLUTION</div>
+          <h2>{t.sectionSolution}</h2>
+          <p>{project.solution[locale]}</p>
+        </div>
+      </div>
+
+      <div class="case-block" style="margin-bottom: 52px;">
+        <div class="eyebrow"><i></i> 03 / CAPABILITIES</div>
+        <h2>{t.sectionFeatures}</h2>
+        <div class="feature-grid">
+          {project.features.map((feat) => (
+            <div class="feature-card">
+              <h3>{feat.title[locale]}</h3>
+              <p>{feat.description[locale]}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="case-card-block">
+        <div class="eyebrow"><i></i> 04 / ENGINEERING</div>
+        <h2>{t.sectionArchitecture}</h2>
+        <p>{project.architectureNote[locale]}</p>
+      </div>
+
+      {project.gallery && project.gallery.length > 0 && (
+        <div class="case-block" style="margin-top: 56px;">
+          <div class="eyebrow"><i></i> 05 / GALLERY</div>
+          <h2>{t.sectionGallery}</h2>
+          <div class="gallery-grid">
+            {project.gallery.map((item) => (
+              <figure class="gallery-item">
+                <img src={item.src} alt={item.caption[locale]} loading="lazy" />
+                <figcaption class="gallery-caption">{item.caption[locale]}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="impact-strip">
+        {project.metrics.map((m) => (
+          <div class="impact-box">
+            <strong>{m.value}</strong>
+            <span>{m.label[locale]}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="container">
+      <div class="contact-box">
+        <div class="eyebrow"><i></i> {t.caseCtaEyebrow}</div>
+        <h2>{t.caseCtaHeading}</h2>
+        <div class="contact-actions">
+          <a class="button light" href={waLink} target="_blank" rel="noopener">
+            {t.caseCtaButton}
+            <span>↗</span>
+          </a>
+          <a class="button outline" href={`${homeUrl}#works`}>
+            {t.backToWorks}
+            <span>←</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="next-project">
+    <div class="container">
+      <a class="next-card" href={`${prefix}/work/${nextProject.slug}/`}>
+        <div>
+          <div class="meta-label">{t.nextProjectLabel}</div>
+          <h3 style="font-size: clamp(20px, 2.6vw, 30px); font-weight: 600;">{nextProject.title}</h3>
+          <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">
+            {nextProject.sector[locale]} · {nextProject.client}
+          </div>
+        </div>
+        <span style="font-size: 24px;">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

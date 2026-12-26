@@ -1,0 +1,369 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectBentoBoard from './ProjectBentoBoard.astro';
+import { PROJECTS, type Project } from '../data/projects';
+import { UI, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI[locale];
+const pathname = locale === 'en' ? '/en/' : '/';
+const waLink =
+  locale === 'en'
+    ? 'https://wa.me/62818159933?text=Hi%20Inkscod%2C%20I%20would%20like%20to%20discuss%20building%20a%20custom%20application.'
+    : 'https://wa.me/62818159933?text=Halo%20Inkscod%2C%20saya%20ingin%20konsultasi%20pembuatan%20aplikasi%20custom%20untuk%20instansi%2Fbisnis%20kami.';
+
+const shortNames: Record<Project['mockupType'], string> = {
+  inkslab: 'InksLab',
+  'tiara-food': 'Healthy Food',
+  kg2school: 'KG2School',
+  'tiara-web': 'RS Tiara',
+  'kg2-esports': 'KG2 Esports',
+  inksight: 'InkSight',
+  wedding: 'Wedding PWA',
+  inkquiz: 'InkQuiz',
+};
+
+const shortHeroLead =
+  locale === 'en'
+    ? 'Custom web, mobile, and native desktop software built for hospitals, schools, and growing teams.'
+    : 'Aplikasi web, mobile, dan desktop native custom untuk rumah sakit, sekolah, dan bisnis.';
+---
+
+<BaseLayout locale={locale} pathname={pathname}>
+  <section id="top" class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="hero-cursor-glow" id="hero-cursor-glow" aria-hidden="true"></div>
+
+    <div class="container">
+      <div class="hero-split">
+        <div class="hero-copy">
+          <div class="eyebrow reveal"><i></i> INKSCOD WORKS</div>
+          <h1 class="reveal">
+            {t.heroTitleTop}<br />
+            <em class="hero-shimmer">{t.heroTitleMuted}</em>
+          </h1>
+          <p class="hero-lead reveal">{shortHeroLead}</p>
+
+          <div class="hero-actions reveal">
+            <a class="button light" href="#works">
+              {t.heroPrimaryCta}
+              <span>↓</span>
+            </a>
+            <a class="button outline" href={waLink} target="_blank" rel="noopener">
+              {t.heroSecondaryCta}
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Clean 3D Interactive Multi-Device Stage -->
+        <div class="hero-visual reveal" id="hero-visual">
+          <div class="hv-deck">
+            <div class="hv-desktop-card">
+              <div class="hv-bar">
+                <i></i><i></i><i></i>
+                <span id="hv-domain">insight.inkscod.com</span>
+              </div>
+              <div class="hv-screen">
+                <img src="/images/projects/inksight-live.png" alt="InkSight" class="hv-slide active" data-hv-domain="insight.inkscod.com" />
+                <img src="/images/projects/tiara-food-dark.png" alt="Healthy Food RS Tiara" class="hv-slide" data-hv-domain="food.tiarabekasi.com" />
+                <img src="/images/projects/kg2-esports-hero.png" alt="KG2 Esports" class="hv-slide" data-hv-domain="KG2 Esports · 1080p" />
+              </div>
+            </div>
+
+            <div class="hv-phone-card" aria-hidden="true">
+              <div class="hv-phone-top">
+                <span>9:41</span>
+                <i></i>
+                <span>5G</span>
+              </div>
+              <div class="hv-phone-screen">
+                <img src="/images/projects/inksight-mobile.png" alt="" class="hv-mslide active" />
+                <img src="/images/projects/tiara-food-mobile-dark.png" alt="" class="hv-mslide" />
+                <img src="/images/projects/kg2school-mobile.png" alt="" class="hv-mslide" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Spotlight Bento Showcase -->
+  <section id="works" class="works-section">
+    <div class="container">
+      <div class="works-header reveal">
+        <div class="works-title-wrap">
+          <h2>{locale === 'en' ? 'Selected Works' : 'Karya Pilihan'}</h2>
+          <span class="works-counter-chip" id="dock-counter">01 / {String(PROJECTS.length).padStart(2, '0')}</span>
+        </div>
+
+        <div class="works-header-right">
+          <div class="filter-pills" role="tablist" aria-label="Filter projects">
+            <button type="button" class="filter-pill active" data-filter="all">{locale === 'en' ? 'All' : 'Semua'}</button>
+            <button type="button" class="filter-pill" data-filter="healthcare">{locale === 'en' ? 'Healthcare' : 'Kesehatan'}</button>
+            <button type="button" class="filter-pill" data-filter="education">{locale === 'en' ? 'Education' : 'Pendidikan'}</button>
+            <button type="button" class="filter-pill" data-filter="infrastructure">{locale === 'en' ? 'Desktop' : 'Desktop'}</button>
+            <button type="button" class="filter-pill" data-filter="realtime">{locale === 'en' ? 'Web & SaaS' : 'Web & SaaS'}</button>
+            <button type="button" class="filter-pill" data-filter="free">{locale === 'en' ? 'Free' : 'Gratis'}</button>
+          </div>
+
+          <button type="button" class="view-mode-btn" id="toggle-all-btn" data-show-all="false">
+            {locale === 'en' ? 'Show All' : 'Lihat Semua'}
+          </button>
+        </div>
+      </div>
+
+      <!-- Clean 4x2 Project Selector Grid (All 8 Apps Visible at a Glance) -->
+      <div class="project-selector-grid reveal" id="app-dock" role="tablist" aria-label="Select application">
+        {PROJECTS.map((project, index) => (
+          <button
+            type="button"
+            class={`ps-card ${index === 0 ? 'active' : ''}`}
+            data-target={project.slug}
+            data-category={project.category}
+            data-free={project.isFree ? 'true' : 'false'}
+          >
+            <img src={project.logoImage} alt="" class="ps-logo" />
+            <div class="ps-meta">
+              <strong>{shortNames[project.mockupType]}</strong>
+              <span>{project.isFree ? (locale === 'en' ? '★ Free' : '★ Gratis') : project.liveUrl ? '● Live' : '● Prototype'}</span>
+            </div>
+            <em class="ps-idx">{String(index + 1).padStart(2, '0')}</em>
+          </button>
+        ))}
+      </div>
+
+      <div class="pboard-list is-single" id="pboard-list">
+        {PROJECTS.map((project, index) => (
+          <ProjectBentoBoard project={project} locale={locale} index={index} isActive={index === 0} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="process">
+    <div class="container">
+      <div class="showcase-head reveal" style="margin-bottom: 0;">
+        <div>
+          <div class="eyebrow"><i></i> {t.processEyebrow}</div>
+          <h2>
+            {t.processHeading} <span>{t.processHeadingMuted}</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="process-grid reveal">
+        {t.steps.map((step) => (
+          <div class="process-step">
+            <div class="step-num">{step.num}</div>
+            <h3>{step.title}</h3>
+            <p>{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="container">
+      <div class="contact-box reveal">
+        <h2>
+          {t.ctaTitleTop}<br />
+          <em>{t.ctaTitleMuted}</em>
+        </h2>
+
+        <div class="contact-actions">
+          <a class="button light" href={waLink} target="_blank" rel="noopener">
+            {t.ctaWhatsapp}
+            <span>↗</span>
+          </a>
+          <a class="button outline" href="https://inkscod.com" target="_blank" rel="noopener">
+            {t.ctaMainSite}
+            <span>↗</span>
+          </a>
+        </div>
+
+        <a class="contact-email" href="mailto:halo@inkscod.com">
+          halo@inkscod.com <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const listEl = document.getElementById('pboard-list');
+    const dockEl = document.getElementById('app-dock');
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-pill'));
+    const dockButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.ps-card'));
+    const boards = Array.from(document.querySelectorAll<HTMLElement>('.vboard[data-slug]'));
+    const counterEl = document.getElementById('dock-counter');
+    const toggleAllBtn = document.getElementById('toggle-all-btn');
+
+    let currentFilter = 'all';
+    let showAll = false;
+    let activeSlug = boards[0]?.dataset.slug ?? '';
+
+    const matchesFilter = (el: HTMLElement) =>
+      currentFilter === 'all' ||
+      (currentFilter === 'free' ? el.dataset.free === 'true' : el.dataset.category === currentFilter);
+
+    function render() {
+      const visibleDock = dockButtons.filter((btn) => {
+        const ok = matchesFilter(btn);
+        btn.classList.toggle('hidden', !ok);
+        return ok;
+      });
+
+      const visibleSlugs = visibleDock.map((b) => b.dataset.target ?? '');
+      if (!visibleSlugs.includes(activeSlug)) {
+        activeSlug = visibleSlugs[0] ?? '';
+      }
+
+      dockButtons.forEach((btn) => {
+        const isAct = btn.dataset.target === activeSlug;
+        btn.classList.toggle('active', isAct);
+        if (isAct && window.innerWidth <= 900) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+
+      listEl?.classList.toggle('is-single', !showAll);
+      dockEl?.classList.toggle('is-dimmed', showAll);
+
+      boards.forEach((board) => {
+        const ok = matchesFilter(board);
+        board.classList.toggle('hidden', !ok);
+        const isAct = ok && board.dataset.slug === activeSlug;
+        board.classList.toggle('is-active', isAct);
+      });
+
+      const idx = Math.max(0, visibleSlugs.indexOf(activeSlug));
+      if (counterEl) {
+        const cur = String(idx + 1).padStart(2, '0');
+        const tot = String(visibleSlugs.length).padStart(2, '0');
+        counterEl.textContent = `${cur} / ${tot}`;
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter ?? 'all';
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    dockButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        showAll = false;
+        toggleAllBtn?.classList.remove('active');
+        activeSlug = btn.dataset.target ?? '';
+        render();
+      });
+    });
+
+    const step = (dir: number) => {
+      const visibleSlugs = dockButtons
+        .filter((b) => !b.classList.contains('hidden'))
+        .map((b) => b.dataset.target ?? '');
+      if (!visibleSlugs.length) return;
+      const idx = visibleSlugs.indexOf(activeSlug);
+      activeSlug = visibleSlugs[(idx + dir + visibleSlugs.length) % visibleSlugs.length];
+      render();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (showAll) return;
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+
+    toggleAllBtn?.addEventListener('click', () => {
+      showAll = !showAll;
+      const isEn = document.documentElement.lang === 'en';
+      toggleAllBtn.textContent = showAll
+        ? isEn ? 'Focus View' : 'Mode Fokus'
+        : isEn ? 'Show All' : 'Lihat Semua';
+      toggleAllBtn.classList.toggle('active', showAll);
+      render();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-dark-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        btn.closest('.vboard')?.classList.toggle('is-dark-forced');
+      });
+    });
+
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll<HTMLElement>('.vb-tile').forEach((tile) => {
+        tile.addEventListener('mousemove', (e) => {
+          const r = tile.getBoundingClientRect();
+          tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          tile.style.setProperty('--my', `${e.clientY - r.top}px`);
+          if (tile.classList.contains('vb-mobile-hero') || tile.classList.contains('vb-stack-hero')) {
+            const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+            const ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+            tile.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+            tile.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+          }
+        });
+        tile.addEventListener('mouseleave', () => {
+          tile.style.setProperty('--rx', '0deg');
+          tile.style.setProperty('--ry', '0deg');
+        });
+      });
+    }
+
+    // Hero 3D Deck Auto-Cycle
+    const hvSlides = Array.from(document.querySelectorAll<HTMLImageElement>('.hv-slide'));
+    const hvMSlides = Array.from(document.querySelectorAll<HTMLImageElement>('.hv-mslide'));
+    const hvDomain = document.getElementById('hv-domain');
+    if (hvSlides.length > 1) {
+      let hvIdx = 0;
+      setInterval(() => {
+        hvSlides[hvIdx]?.classList.remove('active');
+        hvMSlides[hvIdx]?.classList.remove('active');
+        hvIdx = (hvIdx + 1) % hvSlides.length;
+        hvSlides[hvIdx]?.classList.add('active');
+        hvMSlides[hvIdx]?.classList.add('active');
+        if (hvDomain) hvDomain.textContent = hvSlides[hvIdx]?.dataset.hvDomain ?? '';
+      }, 3600);
+    }
+
+    const heroEl = document.querySelector<HTMLElement>('.hero');
+    const heroGlow = document.getElementById('hero-cursor-glow');
+    const heroVisual = document.getElementById('hero-visual');
+    if (heroEl && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      heroEl.addEventListener('mousemove', (e) => {
+        const r = heroEl.getBoundingClientRect();
+        if (heroGlow) {
+          heroGlow.style.opacity = '1';
+          heroGlow.style.transform = `translate(${e.clientX - r.left - 260}px, ${e.clientY - r.top - 260}px)`;
+        }
+        if (heroVisual) {
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+          heroVisual.style.setProperty('--hrx', `${rx.toFixed(2)}deg`);
+          heroVisual.style.setProperty('--hry', `${ry.toFixed(2)}deg`);
+        }
+      });
+      heroEl.addEventListener('mouseleave', () => {
+        if (heroGlow) heroGlow.style.opacity = '0';
+        if (heroVisual) {
+          heroVisual.style.setProperty('--hrx', '0deg');
+          heroVisual.style.setProperty('--hry', '0deg');
+        }
+      });
+    }
+
+    render();
+  </script>
+</BaseLayout>

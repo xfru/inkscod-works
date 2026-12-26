@@ -1,0 +1,14 @@
+{
+  "name": "inkscod-works",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Custom Software & Digital Product Portfolio — Inkscod Solution Group (works.inkscod.com)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.7.0"
+  }
+}
